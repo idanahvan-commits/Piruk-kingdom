@@ -203,13 +203,125 @@ main{grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding-bottom:7px}
 .besad{position:absolute;top:0;right:1px;font-size:12px;font-weight:700;color:#f8d995;line-height:1}
 .credit{text-align:left;color:#f5d28f;font-size:12px;font-weight:700;line-height:1.15;letter-spacing:.05px;text-shadow:0 1px 4px #10091c;padding:1px 3px}
 @media(max-width:850px){.mast{padding-top:12px}.besad{font-size:10px}.credit{font-size:11px}main{gap:6px;padding-bottom:5px}}
+/* V10 — equation builder and shared dynamic solution state */
+.hero{grid-template-columns:minmax(0,1fr);padding-inline:20px}
+.question{font-size:clamp(17px,2.6vw,39px);line-height:1.2;text-align:center;max-width:100%;width:100%;padding-inline:12px;overflow-wrap:anywhere}
+.hero .question-hide{font-size:11px;bottom:3px;left:7px;color:#ffe5ac}
+.equation-dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e5be7a;border-radius:23px;padding:20px;color:#f9e5df;background:radial-gradient(ellipse at top,#513669,#261733 70%);box-shadow:0 20px 90px #080310cc,inset 0 0 0 4px #e7c07818;direction:rtl}
+.equation-dialog::backdrop{background:#140921bb;backdrop-filter:blur(4px)}
+.equation-form{display:grid;gap:10px;margin:0}
+.builder-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.builder-head h2{color:#ffe4a7;margin:0;font-size:25px}
+.builder-head button{width:31px;height:31px;font-size:23px}
+.equation-form label{color:#f2dbdd;font-size:14px;line-height:1.4}
+#equationInput{display:block;width:100%;color:#ffedb8;background:#1a102d;border:1px solid #e4bb79;border-radius:12px;padding:12px 10px;font:600 clamp(21px,4.7vw,30px) Georgia,serif;text-align:center;outline:none}
+#equationInput:focus{outline:2px solid #ecc88766;outline-offset:2px}
+#equationHint{font-size:12px;color:#d8bfdc;line-height:1.45}
+.keypad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.keypad button{min-height:40px;background:linear-gradient(145deg,#624477,#352449);color:#ffe4ac;border:1px solid #ac8a78;border-radius:9px;font:600 21px Georgia,serif;touch-action:manipulation}
+.keypad button:hover{background:#8966a1}
+.keypad button[data-key="clear"]{font:700 13px Arial}
+#equationError{margin:0;color:#ffb4c1;font-size:13px;line-height:1.3;min-height:0}
+#equationError:empty{display:none}
+.apply-equation{border:1px solid #f4d494;border-radius:12px;padding:13px 10px;color:#2d1a36;background:linear-gradient(135deg,#ffe4a9,#d9aa68);font-size:16px;font-weight:800;box-shadow:0 0 16px #d7aa6760}
+.math-message{display:block;direction:rtl;font:600 max(12px,calc(var(--mathfont,20px)*.72))/1.4 Arial,sans-serif;color:#ffedba;text-align:center}
+.method-panel .graphlegend span{white-space:normal;overflow-wrap:anywhere}
+.method-panel .method-body:not(.graphbody){overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ceae8666 transparent}
+@media(max-width:570px){.equation-dialog{padding:15px}.builder-head h2{font-size:21px}.keypad button{min-height:34px}.question{font-size:clamp(19px,6vw,33px)}}
+@media(max-height:600px){.equation-dialog{padding:12px}.equation-form{gap:6px}.keypad button{min-height:29px}.builder-head h2{font-size:20px}.apply-equation{padding:9px}}
+
+
+/* V11 – dark closed tablets, clear selection and separate variable/operator keys */
+.hero.awaiting{border-color:#ffe2a0;box-shadow:inset 0 0 0 3px #edc58036,inset 0 0 35px #f9c77731,0 0 24px #f3c47d72}
+.hero.awaiting .reveal{font-size:clamp(17px,2vw,25px);color:#fff2c0;text-shadow:0 0 14px #ffd591,0 2px 3px #190a2e;animation:selector-glow 2.8s ease-in-out infinite;background:#d8a56212}
+.hero.awaiting .reveal:hover{background:#facb7632}
+@keyframes selector-glow{0%,100%{box-shadow:inset 0 0 14px #ffd68b11}50%{box-shadow:inset 0 0 30px #ffd68b58}}
+.hero .question{border:0;background:none;cursor:pointer;color:#ffedbf;min-height:100%;margin:0}
+.hero .question:hover{background:#edc17d12}
+.tab:disabled{opacity:1;border-color:#a8a0b048;background:linear-gradient(140deg,#342d3f,#211c2b);color:#a8a1af;box-shadow:none;cursor:default;filter:saturate(.13)}
+.tab:disabled .glyph{color:#a5a1b1;filter:none}
+.tab:disabled::before,.tab:disabled::after{opacity:.2}
+.method-slot.unavailable{background:linear-gradient(160deg,#211b2b9c,#1c1726e8);border-color:#a69baa30;box-shadow:none}
+.slot-placeholder:disabled{opacity:1;background:linear-gradient(150deg,#30293899,#1e1926bc);border-color:#8d85933d;color:#aaa3ae;box-shadow:none;filter:saturate(.12)}
+.slot-placeholder:disabled .slot-emblem{color:#aaa5b2;background:#211d2a;border-color:#9b91a13d;text-shadow:none}
+.slot-placeholder:disabled::before,.slot-placeholder:disabled::after{opacity:.24}
+.slot-placeholder:disabled .slot-verb{color:#a39ca8;border-color:#8c829a43}
+.tab.ready{border-color:#ffe2ac;box-shadow:inset 0 0 0 2px #ffdd9c44,inset 0 0 13px #ffe8c021,0 0 13px color-mix(in srgb,var(--glow) 48%,transparent)}
+.slot-placeholder.ready{border-color:#f1ce91;background:radial-gradient(ellipse at 50% 14%,color-mix(in srgb,var(--jewel) 68%,transparent),transparent 68%),linear-gradient(140deg,var(--deep),#241834);box-shadow:inset 0 0 29px color-mix(in srgb,var(--jewel) 44%,transparent),0 0 12px color-mix(in srgb,var(--glow) 35%,transparent)}
+.slot-placeholder.ready .slot-emblem{border-color:#ffe0a5;box-shadow:0 0 13px color-mix(in srgb,var(--glow) 35%,transparent)}
+.slot-placeholder.ready .slot-verb{background:#ffdf9720;border-color:#f8d897;color:#ffe7b7}
+.keypad button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.keypad .key-symbol{font-size:23px;font-weight:700;line-height:1}
+.keypad .key-caption{font:700 10px/1.15 Arial,sans-serif;white-space:nowrap}
+.keypad .variable-key{background:linear-gradient(140deg,#326b67,#253b44);color:#bdfbef;border-color:#98dbc8}
+.keypad .multiply-key{background:linear-gradient(145deg,#927044,#60452e);color:#ffe9ad;border-color:#f1d18b}
+.keypad .variable-key:hover{background:#477f77}
+.keypad .multiply-key:hover{background:#a47d49}
+#equationInput::placeholder{font:400 15px Arial,sans-serif;color:#b5a2c5;opacity:1}
+@media(prefers-reduced-motion:reduce){.hero.awaiting .reveal{animation:none}}
+
+
+/* V12 – unmistakable illuminated available tablets and compact arithmetic */
+.tab.ready,.tab.active,.tab.collapsed-tab:not(:disabled){
+ color:#fff9e9;border:2px solid #ffeab4;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--jewel) 75%,#f6cc87 25%),var(--jewel) 55%,var(--deep));
+ box-shadow:inset 0 0 0 2px #fff0bc7d,inset 0 0 18px #ffeca13d,0 0 17px var(--glow),0 0 28px #ffd37968;
+ opacity:1;
+}
+.tab.ready .glyph,.tab.active .glyph,.tab.collapsed-tab:not(:disabled) .glyph{color:#fff5cc;text-shadow:0 0 8px #fff5bb,0 0 19px var(--glow);filter:none}
+.tab.ready .label,.tab.active .label,.tab.collapsed-tab:not(:disabled) .label{color:#fff8e8;text-shadow:0 1px 3px #171022;font-weight:800}
+.tab:disabled{opacity:.57;box-shadow:none;border-color:#817a8a42;background:#201c28}
+.method-slot.available:not(.occupied){border-color:#fff0ae;box-shadow:inset 0 0 18px var(--glow),0 0 13px var(--glow)}
+.method-slot.available .slot-placeholder:not(:disabled){
+ position:relative;color:#fffaeb;border:2px solid #ffedb7;
+ background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--jewel) 70%,#ecd499 30%) 0%,var(--jewel) 42%,var(--deep) 100%);
+ box-shadow:inset 0 0 0 2px #fff4c36e,inset 0 0 35px #ffe7a260,0 0 18px var(--glow);
+}
+.method-slot.available .slot-placeholder:not(:disabled) .slot-emblem{
+ color:#fff8cf;text-shadow:0 0 11px #fff4bc,0 0 24px var(--glow);border-color:#fff2c3;background:#fff4cd2c;
+ box-shadow:0 0 15px var(--glow),inset 0 0 12px #fff7d95e;
+}
+.method-slot.available .slot-placeholder:not(:disabled) .slot-name{color:#fffbed;font-weight:800;text-shadow:0 1px 4px #1d1222}
+.method-slot.available .slot-placeholder:not(:disabled) .slot-verb{border:1px solid #ffedb1;color:#30213a;background:linear-gradient(135deg,#fff0c1,#efcc80);font-weight:800;box-shadow:0 0 12px #ffe4a577}
+.method-slot.unavailable{opacity:.58}
+.slot-placeholder:disabled .slot-verb{color:#aaa2ad;border-color:#8c829a33}
+.method-panel .arithmetic-op,.method-panel .used-op{direction:ltr;white-space:nowrap}
+.method-panel .arithmetic-op .op-symbol{font-size:clamp(14px,calc(var(--mathfont) * .87),28px);font-weight:700;color:#fff3bf;letter-spacing:.02em}
+.method-panel .used-op .op-symbol{color:#ffe0a5}
+
+
+/* V13 – exact terminating decimals and one-line equation rows */
+.hero .question{white-space:nowrap;overflow-wrap:normal;word-break:normal;overflow:hidden}
+.method-panel .eq-row{
+ display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;
+ gap:var(--linegap,5px);white-space:nowrap;min-width:0;max-width:100%;
+}
+.method-panel .line .eq-row .math,.method-panel .rule .eq-row .math{
+ font-size:var(--linefont,var(--mathfont));line-height:1.2;
+ white-space:nowrap;overflow-wrap:normal;word-break:normal;
+ flex:0 0 auto;width:max-content;max-width:none;min-width:0;
+}
+.method-panel .eq-row .math-message{white-space:nowrap;font-size:var(--lineopfont,var(--opfont))}
+.method-panel .eq-row .pairs{display:inline-flex;flex-wrap:nowrap;gap:.5em;align-items:center}
+.method-panel .eq-row .branch-label{font-size:.75em}
+.method-panel .eq-row .math-separator{font-weight:500;margin:0 .12em;color:#ead3a4}
+.method-panel .eq-row .fraction{white-space:nowrap;max-width:none;flex-shrink:0;margin-inline:.12em}
+.method-panel .eq-row .fraction>span{white-space:nowrap;padding:.08em .22em}
+.method-panel .eq-row .inline-op,.method-panel .eq-row .used-op{
+ flex:0 0 auto;width:max-content;max-width:none;white-space:nowrap;line-height:1.12;
+ gap:.25em;font-size:var(--linefont,var(--mathfont));
+}
+.method-panel .eq-row .inline-op{padding:.20em .36em;border-radius:.35em}
+.method-panel .eq-row .op-label{font-size:var(--lineopfont,var(--opfont));white-space:nowrap;line-height:1.12}
+.method-panel .eq-row .op-symbol,.method-panel .eq-row .arithmetic-op .op-symbol{font-size:.81em;white-space:nowrap}
+
 </style>
 </head>
 <body>
 <main>
 <header class="shell-head">
  <div class="mast"><span class="besad">בס"ד</span><div class="crown" aria-hidden="true">♛</div><h1>ממלכת הפירוק</h1></div>
- <section class="hero" aria-label="חשיפת התרגיל"><span class="spark r" aria-hidden="true">✦</span><span class="spark l" aria-hidden="true">✦</span><button type="button" class="reveal" id="reveal">חשיפת התרגיל</button><div class="question hide" id="question">2x² = 8</div><button type="button" class="question-hide hide" id="hideQuestion">הסתרה</button></section>
+ <section class="hero awaiting" id="equationBar" aria-label="בחירת המשוואה"><span class="spark r" aria-hidden="true">✦</span><span class="spark l" aria-hidden="true">✦</span><button type="button" class="reveal" id="reveal">בחירת המשוואה</button><button type="button" class="question hide" id="question" title="לחיצה לשינוי המשוואה" aria-label="שינוי המשוואה"></button><button type="button" class="question-hide hide" id="hideQuestion">שינוי משוואה ✎</button></section>
  <div class="header-actions"><button type="button" class="secondary" id="fullscreen">⛶ מסך מלא</button><button type="button" class="secondary" id="resetAll" disabled>↻ איפוס הכל</button></div>
 </header>
 <nav class="tabs" aria-label="דרכי פתרון">
@@ -226,81 +338,368 @@ main{grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding-bottom:7px}
 </div>
 <footer class="credit">עידן אחוון</footer>
 </main>
+<dialog id="equationDialog" class="equation-dialog" aria-labelledby="builderTitle">
+ <form id="equationForm" class="equation-form">
+  <div class="builder-head"><h2 id="builderTitle">איזו משוואה נפתור?</h2><button type="button" id="cancelBuilder" class="window-control" aria-label="סגירה">×</button></div>
+  <label for="equationInput">אפשר להקליד משוואה עם שני אגפים או לבנות אותה בלחצנים</label>
+  <input id="equationInput" dir="ltr" type="text" inputmode="text" spellcheck="false" autocomplete="off" placeholder="הקלידו משוואה" aria-describedby="equationHint equationError" maxlength="180" value="">
+  <div id="equationHint">משוואות עד ממעלה שנייה, כולל שברים, סוגריים ואיברים בשני האגפים. ביטוי ללא סימן שוויון יושווה לאפס.</div>
+  <div class="keypad" dir="ltr" role="group" aria-label="מקלדת מתמטית">
+   <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="÷">÷</button><button type="button" data-key="x" class="variable-key" aria-label="x, הנעלם"><span class="key-symbol">𝑥</span><span class="key-caption" dir="rtl">נעלם</span></button>
+   <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="×" class="multiply-key" aria-label="פעולת כפל"><span class="key-symbol">×</span><span class="key-caption" dir="rtl">כפול</span></button><button type="button" data-key="²" aria-label="העלאה בריבוע"><span class="key-symbol">²</span><span class="key-caption" dir="rtl">חזקה 2</span></button>
+   <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="−">−</button><button type="button" data-key="(">(</button>
+   <button type="button" data-key="0">0</button><button type="button" data-key=".">.</button><button type="button" data-key="=">=</button><button type="button" data-key="+">+</button><button type="button" data-key=")">)</button>
+   <button type="button" data-key="left" aria-label="סמן שמאלה">←</button><button type="button" data-key="right" aria-label="סמן ימינה">→</button><button type="button" data-key="clear">ניקוי</button><button type="button" data-key="back" aria-label="מחיקת תו">⌫</button><button type="button" data-key="x²" class="variable-key" aria-label="x בריבוע"><span class="key-symbol">𝑥²</span><span class="key-caption" dir="rtl">נעלם בריבוע</span></button>
+  </div>
+  <p id="equationError" role="alert"></p><button class="apply-equation" type="submit">אישור המשוואה ✦</button>
+ </form>
+</dialog>
+
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const tabs=[...document.querySelectorAll('.tab')],workspace=$('workspace');
-const f=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
+const rawFraction=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
+function f(a,b){
+ // Evaluate a plain numeric fraction only if it has a finite exact decimal.
+ // Algebraic fractions, radical expressions and repeating decimals stay exact.
+ const x=String(a).replace(/−/g,'-'),y=String(b).replace(/−/g,'-');
+ if(/^[+-]?\d+(?:\.\d+)?$/.test(x)&&/^[+-]?\d+(?:\.\d+)?$/.test(y)){
+  try{
+   const parseSigned=z=>z[0]==='-'?decimal(z.slice(1)).neg():decimal(z[0]==='+'?z.slice(1):z);
+   const value=parseSigned(x).div(parseSigned(y)),d=value.decimalText();
+   if(d!==null)return d;
+  }catch(e){}
+ }
+ return rawFraction(a,b);
+}
 const color=(x,c)=>'<span class="'+c+'">'+x+'</span>';
 const gold=x=>color(x,'gold'),teal=x=>color(x,'teal'),rose=x=>color(x,'rose'),purple=x=>color(x,'purple');
 const pair=(a,b,or=false)=>'<div class="pairs"><span>'+a+'</span>'+(or?'<span class="branch-label">או</span>':'')+'<span>'+b+'</span></div>';
 const S=(label,symbol,html,kind='math')=>({label,symbol,html,kind});
-const original='2x² = 8';
-const divide=S('חילוק ב־2','/ :2',f('2x²',gold('2'))+' = '+f('8',gold('2')));
-const simplify=S('צמצום','','x² = '+gold('4'));
-const subtract=S('העברת 8 אגף','− 8','2x² '+rose('− 8')+' = 0');
-const solutions=S('פתרונות','',''+pair('x₁ = '+rose('−2'),'x₂ = '+teal('2')));
-const data={
-root:{name:'הוצאת שורש',start:original,steps:[
-divide,simplify,
-S('כלל השורש','√','<div class="rule-lines"><div>x² = a</div><div>x = <span class="pm">±</span> √a</div></div>','rule'),
-S('יישום הכלל','','<div class="root-final">x = <span class="pm">±</span> '+gold('2')+'<div>'+pair('x = '+teal('2'),'x = '+rose('−2'),true)+'</div></div>')
-]},
-squares:{name:'הפרש ריבועים',start:original,steps:[
-subtract,
-S('חילוק ב־2','/ :2',f('2x² − 8',gold('2'))+' = '+f('0',gold('2'))),
-S('צמצום','','x² − 4 = 0'),
-S('הפרש ריבועים','a²−b²','x² − '+gold('2²')+' = 0'),
-S('כלל הזהות','','<div class="rule-lines"><div>a² − b²</div><div>= (a + b)(a − b)</div></div>','identity'),
-S('פירוק','','(x '+teal('+ 2')+')(x '+rose('− 2')+') = 0'),
-solutions
-]},
-tri:{name:'טרינום מצומצם',start:original,steps:[
-divide,simplify,S('מעבירים 4 אגף','− 4','x² + '+purple('0x')+' − 4 = 0'),
-S('סכום ומכפלה','',''+teal('2')+' + '+rose('(−2)')+' = 0<br>'+teal('2')+' · '+rose('(−2)')+' = −4'),
-S('פירוק לטרינום','','(x '+teal('+ 2')+')(x '+rose('− 2')+') = 0'),
-S('משווים גורמים לאפס','',''+pair('x + 2 = 0','x − 2 = 0',true)),solutions
-]},
-extended:{name:'טרינום מורחב',start:original,steps:[
-subtract,S('זיהוי מקדמים','','a = 2, b = 0, c = −8'),
-S('סכום ומכפלה','','a · c = −16<br>4 + (−4) = 0<br>4 · (−4) = −16'),
-S('פיצול האיבר האמצעי','','2x² + '+teal('4x')+' '+rose('− 4x')+' − 8 = 0'),
-S('קיבוץ','',''+teal('(2x² + 4x)')+' + '+rose('(−4x − 8)')+' = 0'),
-S('גורם משותף מכל קבוצה','','2x'+gold('(x + 2)')+' − 4'+gold('(x + 2)')+' = 0'),
-S('גורם משותף','','(2x − 4)'+gold('(x + 2)')+' = 0'),
-S('משווים גורמים לאפס','',''+pair('x + 2 = 0','2x − 4 = 0',true)),
-S('מבודדים את 2x','',''+pair('x + 2 = 0','2x = 4',true)),
-solutions
-]},
-formula:{name:'נוסחת השורשים',start:original,steps:[
-subtract,
-S('זיהוי מקדמים','','a = '+teal('2')+', b = '+purple('0')+', c = '+rose('−8')),
-S('נוסחת השורשים','±','x = '+f('−b ± √(b² − 4ac)','2a')),
-S('הצבה','','x = '+f('−0 ± √(0² − 4·2·(−8))','2·2')),
-S('חישוב','','x = '+f('<span class="pm">±</span> √64','4')),
-S('צמצום','','x = '+f('<span class="pm">±</span> 8','4')),
-solutions
-]},
-graph:{name:'דרך גרפית',start:'x² = 4',steps:[
-S('כפל הפרבולה ב־2','× 2',''),
-S('כפל הישר ב־2','× 2',''),
-S('מחסרים 8 משני הגרפים','− 8',''),
-S('נקודות חיתוך עם ציר x','','')
-]}
+// Exact arithmetic; the user expression is parsed, never evaluated as JavaScript.
+const abs=n=>n<0n?-n:n;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){[a,b]=[b,a%b]}return a||1n}
+const lcm=(a,b)=>abs(a/gcd(a,b)*b);
+class Q{
+ constructor(n=0n,d=1n){n=BigInt(n);d=BigInt(d);if(!d)throw Error('אי אפשר לחלק באפס.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);this.n=n/g;this.d=d/g;if(abs(this.n)>10n**45n||this.d>10n**45n)throw Error('המספרים גדולים מדי. נסו מקדמים קטנים יותר.')}
+ add(b){return new Q(this.n*b.d+b.n*this.d,this.d*b.d)}
+ sub(b){return this.add(b.neg())}
+ mul(b){return new Q(this.n*b.n,this.d*b.d)}
+ div(b){return new Q(this.n*b.d,this.d*b.n)}
+ neg(){return new Q(-this.n,this.d)}
+ sq(){return this.mul(this)}
+ abs(){return new Q(abs(this.n),this.d)}
+ eq(b){return this.n===b.n&&this.d===b.d}
+ get zero(){return this.n===0n}
+ get num(){return Number(this.n)/Number(this.d)}
+ decimalText(){
+  // Denominators made only of 2 and 5 yield a terminating decimal.
+  let rest=this.d,twos=0,fives=0;
+  while(rest%2n===0n){rest/=2n;twos++}
+  while(rest%5n===0n){rest/=5n;fives++}
+  if(rest!==1n)return null;
+  const places=Math.max(twos,fives),sign=this.n<0n?'−':'';
+  if(!places)return sign+String(abs(this.n));
+  const scaled=abs(this.n)*2n**BigInt(places-twos)*5n**BigInt(places-fives);
+  const digits=String(scaled).padStart(places+1,'0');
+  const tail=digits.slice(-places).replace(/0+$/,'');
+  return sign+digits.slice(0,-places)+(tail?'.'+tail:'');
+ }
+ html(){const d=this.decimalText();return d!==null?d:(this.n<0n?'−':'')+rawFraction(String(abs(this.n)),String(this.d))}
+ plain(){const d=this.decimalText();return d!==null?d:(this.n<0n?'−':'')+String(abs(this.n))+'/'+this.d}
+}
+const q=(n,d=1)=>new Q(n,d), Z=q(0), ONE=q(1), TWO=q(2), FOUR=q(4);
+const isOne=v=>v.eq(ONE), isMinusOne=v=>v.eq(ONE.neg());
+const pconst=v=>[v], variable=[Z,ONE];
+function trim(p){while(p.length>1&&p.at(-1).zero)p.pop();return p}
+function pAdd(a,b){return trim(Array.from({length:Math.max(a.length,b.length)},(_,i)=>(a[i]||Z).add(b[i]||Z)))}
+const pNeg=a=>a.map(v=>v.neg()), pSub=(a,b)=>pAdd(a,pNeg(b)),pScale=(p,v)=>trim(p.map(x=>x.mul(v)));
+function pMul(a,b){if(a.length+b.length>9)throw Error('חזקות גבוהות מדי. ניתן להזין משוואה עד ממעלה שנייה.');const z=Array(a.length+b.length-1).fill(Z);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)z[i+j]=z[i+j].add(a[i].mul(b[j]));return trim(z)}
+function decimal(s){const [a,b='']=s.split('.');return new Q(BigInt((a||'0')+b),10n**BigInt(b.length))}
+function normalize(s){return s.replace(/\s/g,'').replace(/[−–—]/g,'-').replace(/[×·⋅]/g,'*').replace(/÷/g,'/').replace(/[X𝑥]/g,'x').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/,/g,'.')}
+function parseSide(str){
+ const a=str.match(/(?:\d+(?:\.\d*)?|\.\d+)|[x+\-*/^()]/g)||[];
+ if(!str||a.join('')!==str)throw Error('השתמשו במספרים, x, סוגריים ופעולות החשבון.');let i=0;
+ function atom(){let t=a[i++];if(t==='('){let v=sum();if(a[i++]!==')')throw Error('חסר סוגר סוגר.');return v}if(t==='x')return variable.slice();if(t&&/^(?:\d|\.)/.test(t))return pconst(decimal(t));throw Error('חסר מספר, x או ביטוי בסוגריים.')}
+ function power(){let v=atom();if(a[i]==='^'){i++;let t=a[i++];if(!t||!/^\d+$/.test(t)||Number(t)>6)throw Error('יש להשתמש בחזקה שלמה בין 0 ל־6.');let ans=pconst(ONE);for(let j=0;j<Number(t);j++)ans=pMul(ans,v);v=ans}return v}
+ function unary(){if(a[i]==='+'){i++;return unary()}if(a[i]==='-'){i++;return pNeg(unary())}return power()}
+ function product(){let v=unary();while(i<a.length){const t=a[i];if(t==='*'){i++;v=pMul(v,unary())}else if(t==='/'){i++;let den=unary();if(den.length!==1)throw Error('במכנה ניתן להזין מספר קבוע בלבד (ללא x).');v=pScale(v,ONE.div(den[0]))}else if(t==='('||t==='x'||/^(?:\d|\.)/.test(t)){v=pMul(v,unary())}else break}return v}
+ function sum(){let v=product();while(a[i]==='+'||a[i]==='-'){const t=a[i++],r=product();v=t==='+'?pAdd(v,r):pSub(v,r)}return v}
+ const p=sum();if(i!==a.length)throw Error('יש לבדוק את הסוגריים ואת סימני הפעולות.');return p;
+}
+function pretty(s){return s.replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/\^4/g,'⁴').replace(/\*/g,'·').replace(/-/g,'−').replace(/=/g,' = ').replace(/\+/g,' + ').replace(/−/g,' − ').trim()}
+function parseEquation(raw){
+ const s=normalize(raw);if(s.length>125)throw Error('המשוואה ארוכה מדי.');const parts=s.split('=');if(parts.length>2||!parts[0]||(parts.length===2&&!parts[1]))throw Error('יש להזין ביטוי תקין אחד בכל אגף.');if(parts.length===1)parts.push('0');
+ const L=parseSide(parts[0]),R=parseSide(parts[1]),P=pSub(L,R);
+ if(L.length>3||R.length>3||P.length>3)throw Error('כל אגף צריך להתכנס לפולינום ממעלה שנייה לכל היותר.');
+ for(const v of [...L,...R,...P])if(abs(v.n)>1000000n||v.d>10000n)throw Error('יש להשתמש במקדמים בגודל של עד מיליון ובמכנים עד 10,000.');
+ return {L,R,P,A:P[2]||Z,B:P[1]||Z,C:P[0]||Z,original:pretty(parts[0]+'='+parts[1]),raw:parts.join('=')};
+}
+function poly(p,plain=false){
+ const fmt=plain?v=>v.plain():v=>v.html();let r='';
+ for(let i=p.length-1;i>=0;i--){const c=p[i];if(c.zero)continue;const sign=c.n<0n?'−':'+',mag=c.abs();const term=(i&&!isOne(mag)?fmt(mag):i?'':fmt(mag))+(i?'x'+(i===1?'':i===2?'²':'^'+i):'');r+=(r?' '+sign+' ':c.n<0n?'−':'')+term}return r||'0';
+}
+const eq=(p,r=Z)=>poly(p)+' = '+r.html();
+function signed(v){return v.n<0n?'− '+v.abs().html():'+ '+v.html()}
+function inPar(v){return v.n<0n||v.d!==1n?'('+v.html()+')':v.html()}
+function xPlus(v){return v.zero?'x':'x '+signed(v)}
+function factor(v){return '('+xPlus(v)+')'}
+function isqrt(n){if(n<2n)return n;let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));while(true){const y=(x+n/x)/2n;if(y>=x)return x;x=y}}
+function rationalSqrt(v){if(v.n<0n)return null;const a=isqrt(v.n),b=isqrt(v.d);return a*a===v.n&&b*b===v.d?new Q(a,b):null}
+function radical(v){
+ // Keep an irrational radicand exactly as it was obtained. Only evaluate a perfect square.
+ const exact=rationalSqrt(v);if(exact)return exact.html();
+ return v.d===1n?'√'+v.n:'√('+v.html()+')';
+}
+const names={root:'הוצאת שורש',squares:'הפרש ריבועים',tri:'טרינום מצומצם',extended:'טרינום מורחב',formula:'נוסחת השורשים',graph:'דרך גרפית'};
+const msg=(label,txt)=>S(label,'','<span class="math-message" dir="rtl">'+txt+'</span>','message');
+const rootsText=(center,k)=>{
+ if(k.n<0n)return '<span class="math-message" dir="rtl">אין פתרונות ממשיים</span>';
+ if(k.zero)return 'x = '+center.html();
+ const root=rationalSqrt(k);
+ if(root)return pair('x₁ = '+rose(center.sub(root).html()),'x₂ = '+teal(center.add(root).html()));
+ const rad=radical(k);return pair('x₁ = '+rose(center.zero?'−'+rad:center.html()+' − '+rad),'x₂ = '+teal(center.zero?rad:center.html()+' + '+rad));
 };
-const states=[{a:1,b:0,h:4},{a:2,b:0,h:4},{a:2,b:0,h:8},{a:2,b:-8,h:0},{a:2,b:-8,h:0}];
-const notes=[
-'נשווה בין הפונקציות ונחפש את נקודות החיתוך שלהן.',
-'שלב ביניים: הפרבולה נמתחה פי 2. עכשיו נכפיל גם את הישר.',
-'שני הגרפים הוכפלו ב־2. ערכי x של נקודות החיתוך נשארו כפי שהיו.',
-'שני הגרפים ירדו יחד 8 יחידות. הישר נמצא כעת על ציר x.',
-'נקודות החיתוך של הפרבולה עם ציר x הן שקובעות את הפתרונות.'
-];
+function solutionNumbers(m){
+ if(m.A.zero){if(m.B.zero)return [];return [m.C.neg().div(m.B).num]}
+ const D=m.B.sq().sub(FOUR.mul(m.A).mul(m.C));if(D.n<0n)return [];
+ const center=m.B.neg().div(TWO.mul(m.A)),k=D.div(FOUR.mul(m.A.sq()));if(k.zero)return [center.num];const sr=rationalSqrt(k);return sr?[center.sub(sr).num,center.add(sr).num]:[center.num-Math.sqrt(k.num),center.num+Math.sqrt(k.num)];
+}
+function step(label,html,symbol=''){return S(label,symbol,html)}
+function equationLine(l,r){return poly(l)+' = '+poly(r)}
+function plainEquation(l,r){return normalize(poly(l,true)+'='+poly(r,true))}
+function hasTerms(p){return p.some(v=>!v.zero)}
+function subtractOp(p){
+ const nz=p.map((v,i)=>[v,i]).filter(([v])=>!v.zero);
+ if(nz.length===1){const [v,i]=nz[0];const positive=Array(i+1).fill(Z);positive[i]=v.abs();return '/ '+(v.n<0n?'+':'−')+poly(positive,true)}
+ return '/ −('+poly(p,true)+')';
+}
+const divideOp=v=>'/ :'+(v.n<0n||v.d!==1n?'('+v.plain()+')':v.plain());
+function baseSteps(m){
+ const a=[];let l=m.L.slice(),r=m.R.slice();
+ if(normalize(m.raw)!==plainEquation(l,r))a.push(step('פתיחת סוגריים וכינוס בכל אגף',equationLine(l,r)));
+ const variables=r.map((v,i)=>i?v:Z);
+ if(hasTerms(variables)){
+  l=pSub(l,variables);r=pSub(r,variables);
+  a.push(step('מעבירים את האיברים עם x מאגף ימין',equationLine(l,r),subtractOp(variables)));
+ }
+ if(hasTerms(r)){
+  l=pSub(l,r);const op=subtractOp(r);r=[Z];
+  a.push(step('מעבירים את האיבר החופשי מאגף ימין',equationLine(l,r),op));
+ }
+ return a;
+}
+function isolatedSquare(m){
+ // Recognize a visible (linear expression)² on either side, possibly scaled and shifted.
+ const parts=m.raw.split('=');
+ for(let i=0;i<2;i++){
+  const other=i===0?m.R:m.L;
+  if(other.length!==1)continue;
+  const match=parts[i].match(/^([+-]?(?:(?:\d+(?:\.\d+)?(?:\/\d+)?)\*?)?)\(([^()]*x[^()]*)\)\^2([+-]\d+(?:\.\d+)?)?$/);
+  if(!match)continue;
+  try{
+   const k=match[1].replace(/\*$/,'');
+   const scale=k===''||k==='+'?ONE:k==='-'?ONE.neg():parseSide(k)[0];
+   const inner=parseSide(match[2]);
+   const offset=match[3]?parseSide(match[3])[0]:Z;
+   if(scale.zero||inner.length!==2||inner[1].zero)continue;
+   return {swapped:i===1,scale,inner,offset,right:other[0],part:parts[i],otherPart:parts[1-i]};
+  }catch(e){continue}
+ }
+ return null;
+}
+function rootMethod(m,final){
+ const steps=[];
+ if(m.B.zero){
+  let l=m.L.slice(),r=m.R.slice(),raw=normalize(m.raw);
+  if(normalize(m.raw)!==plainEquation(l,r))steps.push(step('פתיחת סוגריים וכינוס בכל אגף',equationLine(l,r)));
+  if((l[2]||Z).zero&&!(r[2]||Z).zero){
+   [l,r]=[r,l];steps.push(step('החלפת אגפים',equationLine(l,r)));
+  }
+  const varR=r.map((v,i)=>i?v:Z);
+  if(hasTerms(varR)){
+   l=pSub(l,varR);r=pSub(r,varR);
+   steps.push(step('מעבירים את האיברים עם x',equationLine(l,r),subtractOp(varR)));
+  }
+  const constant=l[0]||Z;
+  if(!constant.zero){
+   l=pSub(l,[constant]);r=pSub(r,[constant]);
+   steps.push(step('מבודדים את האיבר הריבועי',equationLine(l,r),subtractOp([constant])));
+  }
+  const coeff=l[2]||Z;
+  if(!isOne(coeff)){
+   l=pScale(l,ONE.div(coeff));r=pScale(r,ONE.div(coeff));
+   steps.push(step('מחלקים במקדם של x²',equationLine(l,r),divideOp(coeff)));
+  }
+  const k=r[0]||Z;
+  if(k.n<0n){steps.push(msg('מסקנה','ריבוע של מספר ממשי אינו יכול להיות שלילי.'),final);return steps}
+  steps.push(S('הגדרת השורש','√','x² = a<br>x = ±√a','rule'));
+  steps.push(step('הוצאת שורש','x = '+(k.zero?'0':'±'+radical(k)),'√'));
+  // A single root does not need a repeated final line.
+  if(!k.zero)steps.push(final);
+  return steps;
+ }
+ const direct=isolatedSquare(m);
+ if(direct){
+  const {scale,inner,offset}=direct,innerText=poly(inner),sq='('+innerText+')²',scaled=isOne(scale)?sq:isMinusOne(scale)?'−'+sq:scale.html()+sq;
+  let right=direct.right;
+  if(direct.swapped)steps.push(step('החלפת אגפים',pretty(direct.part+'='+direct.otherPart)));
+  if(!offset.zero){right=right.sub(offset);steps.push(step('מבודדים את הריבוע',scaled+' = '+right.html(),subtractOp([offset])))}
+  if(!isOne(scale)){right=right.div(scale);steps.push(step('מחלקים במקדם של הריבוע',sq+' = '+right.html(),divideOp(scale)))}
+  if(right.n<0n){steps.push(msg('מסקנה','ריבוע של מספר ממשי אינו יכול להיות שלילי.'),final);return steps}
+  const rad=radical(right),a=inner[1],b=inner[0],rightText=right.zero?'0':'±'+rad;
+  steps.push(S('הגדרת השורש','√','u² = a<br>u = ±√a','rule'));
+  steps.push(step('הוצאת שורש',innerText+' = '+rightText,'√'));
+  if(!b.zero){
+   const shift=b.neg(),expression=right.zero?shift.html():shift.html()+' ± '+rad;
+   steps.push(step('מבודדים את האיבר עם x',poly([Z,a])+' = '+expression,subtractOp([b])));
+  }
+  if(!isOne(a)){
+   const shift=b.neg(),expression=right.zero?shift.html():shift.zero?'±'+rad:shift.html()+' ± '+rad;
+   steps.push(step('מחלקים במקדם של x','x = '+f(expression,a.html()),divideOp(a)));
+  }
+  if(!right.zero&&!rationalSqrt(right)){
+   // Preserve the exact radicand from the actual square-root step, even for a shifted square.
+   const shift=b.neg(),positive=(a.n>0n),numerator=sign=>shift.zero?(sign==='−'?'−':'')+rad:shift.html()+' '+sign+' '+rad;
+   const root1=numerator(positive?'−':'+'),root2=numerator(positive?'+':'−');
+   steps.push(step('פתרונות',pair('x₁ = '+rose(isOne(a)?root1:f(root1,a.html())),'x₂ = '+teal(isOne(a)?root2:f(root2,a.html())))));
+  }else if(!right.zero||!isOne(a)||!b.zero)steps.push(final);
+  return steps;
+ }
+ // Rare fallback for an equation not written as a direct square: complete the square.
+ const A=m.A,b=m.B.div(A),c=m.C.div(A),h=b.div(TWO),k=h.sq().sub(c);
+ steps.push(...baseSteps(m));
+ if(!isOne(A))steps.push(step('מחלקים במקדם של x²',eq([c,b,ONE]),divideOp(A)));
+ if(!c.zero)steps.push(step('מעבירים את האיבר החופשי',eq([Z,b,ONE],c.neg()),subtractOp([c])));
+ steps.push(step('השלמה לריבוע',factor(h)+'² = '+k.html(),'/ +'+h.sq().plain()));
+ if(k.n<0n){steps.push(msg('מסקנה','ריבוע של מספר ממשי אינו יכול להיות שלילי.'),final);return steps}
+ steps.push(S('הגדרת השורש','√','u² = a<br>u = ±√a','rule'),step('הוצאת שורש',factor(h)+' = '+(k.zero?'0':'±'+radical(k)),'√'),final);
+ return steps;
+}
+function makeData(m){
+ const {A,B,C,P}=m,base=baseSteps(m),out={};
+ const create=(key,steps)=>out[key]={name:names[key],start:m.original,steps:[...base,...steps]};
+ if(A.zero){
+  const lower=B.zero?(C.zero?'כל x ממשי הוא פתרון':'אין פתרון למשוואה'):'המשוואה ליניארית, לא ריבועית';
+  for(const key of ['root','squares','tri','extended','formula']){
+   const steps=[msg('זיהוי סוג המשוואה',lower)];
+   if(!B.zero){if(!C.zero)steps.push(step('מעבירים איבר חופשי',poly([Z,B])+' = '+C.neg().html(),subtractOp([C])));if(!isOne(B))steps.push(step('מחלקים במקדם של x','x = '+C.neg().div(B).html(),divideOp(B)));else if(C.zero)steps.push(step('פתרון','x = 0'))}
+   create(key,steps);
+  }
+ }else{
+  const b=B.div(A),c=C.div(A),h=b.div(TWO),k=h.sq().sub(c),center=h.neg(),D=B.sq().sub(FOUR.mul(A).mul(C));
+  const final=step('פתרונות',rootsText(center,k));
+  const monic=eq([c,b,ONE]),normalizeSteps=isOne(A)?[]:[step('מחלקים במקדם של x²',monic,divideOp(A))];
+  const isolate=step('מעבירים את האיבר החופשי',eq([Z,b,ONE],c.neg()),c.zero?'':subtractOp([c]));
+  const complete=()=>{
+   if(b.zero)return [];
+   return [step('השלמה לריבוע: מוסיפים את ריבוע מחצית המקדם של x לשני האגפים',factor(h)+'² = '+k.html(),'/ +'+h.sq().plain())];
+  };
+  const squareEq=b.zero?'x²':factor(h)+'²';
+  const centered=b.zero?'x':factor(h);
+  out.root={name:names.root,start:m.original,steps:rootMethod(m,final)};
+  const ds=[...normalizeSteps];
+  if(!b.zero){if(!c.zero)ds.push(isolate);ds.push(...complete());ds.push(step('מעבירים את האגף הימני',squareEq+' '+signed(k.neg())+' = 0',k.zero?'':subtractOp([k])))}
+  if(k.n<0n)ds.push(msg('בדיקת התאמה','התקבל סכום של ריבועים חיוביים, ולכן אין פירוק כהפרש ריבועים ממשיים.'),final);
+  else{
+   const rad=radical(k),rational=rationalSqrt(k);
+   if(!k.zero)ds.push(step('כתיבה כהפרש שני ריבועים',squareEq+' − ('+rad+')² = 0','a²−b²'));
+   ds.push(S('כלל הזהות','','a² − b²<br>= (a + b)(a − b)','identity'));
+   const plus=rational?factor(h.add(rational)):'('+xPlus(h)+' + '+rad+')',minus=rational?factor(h.sub(rational)):'('+xPlus(h)+' − '+rad+')';
+   ds.push(step('פירוק לגורמים',plus+minus+' = 0'),step('משווים כל גורם לאפס',pair(plus.slice(1,-1)+' = 0',minus.slice(1,-1)+' = 0',true)),final);
+  }
+  create('squares',ds);
+  const rational=rationalSqrt(k),ts=[...normalizeSteps];
+  ts.push(step('מחפשים שני מספרים: סכום ומכפלה','p + q = '+b.html()+'<br>p · q = '+c.html()));
+  if(rational){
+   const p=h.add(rational),t=h.sub(rational);
+   ts.push(step('בחירת זוג מתאים',inPar(p)+' + '+inPar(t)+' = '+b.html()+'<br>'+inPar(p)+' · '+inPar(t)+' = '+c.html()),step('פירוק לטרינום',factor(p)+factor(t)+' = 0'),step('משווים כל גורם לאפס',pair(xPlus(p)+' = 0',xPlus(t)+' = 0',true)),final);
+  }else ts.push(msg('בדיקת התאמה',k.n<0n?'לא קיימים שני מספרים ממשיים בעלי הסכום והמכפלה המבוקשים.':'אין זוג מספרים רציונליים מתאים. פירוק לגורמים עם שורשים אי־רציונליים מצריך שיטה אחרת.'));
+  create('tri',ts);
+  const es=[];
+  let den=P.reduce((v,t)=>lcm(v,t.d),1n),ip=pScale(P,new Q(den));if(den!==1n)es.push(step('כפל במכנה המשותף',eq(ip),'/ ×'+den));
+  if(ip[2].n<0n){ip=pNeg(ip);es.push(step('מכפילים ב־(−1)',eq(ip),'/ ×(−1)'))}
+  const [ic,ib,ia]=[ip[0]||Z,ip[1]||Z,ip[2]||Z];
+  es.push(step('זיהוי מקדמים','a = '+teal(ia.html())+'<br>b = '+purple(ib.html())+'<br>c = '+rose(ic.html())),step('מחפשים סכום ומכפלה','m + n = '+ib.html()+'<br>m · n = '+ia.mul(ic).html()));
+  let ed=ib.sq().sub(FOUR.mul(ia).mul(ic)),er=rationalSqrt(ed);
+  if(er){
+   let m1=ib.add(er).div(TWO),n1=ib.sub(er).div(TWO);
+   if(m1.zero&&!n1.zero)[m1,n1]=[n1,m1];
+   es.push(step('בחירת זוג מתאים',inPar(m1)+' + '+inPar(n1)+' = '+ib.html()+'<br>'+inPar(m1)+' · '+inPar(n1)+' = '+ia.mul(ic).html()));
+   if(m1.zero&&n1.zero){es.push(step('פירוק ישיר',poly([Z,ia])+' · x = 0'),final)}
+   else{
+    const g=new Q(gcd(ia.n,m1.n)),aa=ia.div(g),bb=m1.div(g),kk=n1.div(aa);
+    const F='('+poly([bb,aa])+')',G='('+poly([kk,g])+')';
+    
+    const split=poly([Z,Z,ia])+(m1.zero?'':(m1.n<0n?' − ':' + ')+(isOne(m1.abs())?'':m1.abs().html())+'x')+(n1.zero?'':(n1.n<0n?' − ':' + ')+(isOne(n1.abs())?'':n1.abs().html())+'x')+(ic.zero?'':' '+signed(ic));
+    es.push(step('פיצול האיבר האמצעי',split+' = 0'),step('קיבוץ לשתי קבוצות','('+poly([Z,m1,ia])+') + ('+poly([ic,n1])+') = 0'));
+    const part1=poly([Z,g])+gold(F),part2=kk.zero?'':(kk.n<0n?' − ':' + ')+(isOne(kk.abs())?'':kk.abs().html())+gold(F);
+    es.push(step('מוציאים גורם משותף מכל קבוצה',part1+part2+' = 0'),step('פירוק לגורמים',G+gold(F)+' = 0'),step('משווים כל גורם לאפס',pair(G.slice(1,-1)+' = 0',F.slice(1,-1)+' = 0',true)),final);
+   }
+  }else es.push(msg('בדיקת התאמה',ed.n<0n?'לא קיימים שני מספרים ממשיים מתאימים.':'אין זוג מספרים שלמים מתאים לפיצול האיבר האמצעי. נבחר שיטה אחרת.'));
+  create('extended',es);
+  const fs=[step('זיהוי המקדמים','a = '+teal(A.html())+'<br>b = '+purple(B.html())+'<br>c = '+rose(C.html())),step('נוסחת השורשים','x = '+f('−b ± √(b² − 4ac)','2a'),'±'),step('הצבה בנוסחה','x = '+f('−'+inPar(B)+' ± √('+inPar(B)+'² − 4·'+inPar(A)+'·'+inPar(C)+')','2·'+inPar(A))),step('חישוב הדיסקרימיננטה','Δ = '+D.html())];
+  if(D.n<0n)fs.push(msg('מסקנה','הדיסקרימיננטה שלילית, ולכן אין פתרונות ממשיים.'),final);
+  else{fs.push(step('מציבים את הדיסקרימיננטה','x = '+f(B.neg().html()+' ± √('+D.html()+')',TWO.mul(A).html())));if(rationalSqrt(D))fs.push(step('מחשבים שורש','x = '+f(B.neg().html()+' ± '+rationalSqrt(D).html(),TWO.mul(A).html())));fs.push(final)}
+  create('formula',fs);
+ }
+ out.graph={name:names.graph,start:m.original,steps:[
+   step('מחסרים את אגף ימין משני הגרפים',eq(P),hasTerms(m.R)?subtractOp(m.R):'/ −0'),
+   step('קוראים את ערכי x בנקודות החיתוך',''),
+ ]};
+ return out;
+}
+const asNums=p=>[0,1,2].map(i=>(p[i]||Z).num);
+function graphStates(m){return [{L:asNums(m.L),R:asNums(m.R)},{L:asNums(m.P),R:[0,0,0]},{L:asNums(m.P),R:[0,0,0]}]}
+function graphNotes(m){return ['נקודות החיתוך בין אגף שמאל לאגף ימין הן פתרונות המשוואה.','החיסור נעשה בשני האגפים. ערכי x של הפתרונות נשמרים.','מחפשים את נקודות החיתוך עם ציר x.']}
+function graphResult(m){
+ if(m.A.zero&&m.B.zero)return m.C.zero?'<span class="math-message" dir="rtl">כל x ממשי הוא פתרון</span>':'<span class="math-message" dir="rtl">אין פתרון</span>';
+ if(m.A.zero)return 'x = '+m.C.neg().div(m.B).html();
+ const h=m.B.div(m.A).div(TWO),k=h.sq().sub(m.C.div(m.A));return rootsText(h.neg(),k)
+}
+function verifyMarkup(m){
+ const xs=solutionNumbers(m);if(m.A.zero&&m.B.zero)return '<span class="math-message" dir="rtl">'+(m.C.zero?'שני האגפים זהים לכל ערך של x.':'שני האגפים אינם יכולים להיות שווים.')+'</span>';
+ if(!xs.length)return '<span class="math-message" dir="rtl">אין שורשים ממשיים להצבה.</span>';
+ const evExact=(p,x)=>p.reduceRight((a,b)=>a.mul(x).add(b),Z);
+ let exact=[];
+ if(m.A.zero)exact=[m.C.neg().div(m.B)];
+ else{const h=m.B.neg().div(TWO.mul(m.A)),k=h.sq().sub(m.C.div(m.A)),root=rationalSqrt(k);if(root)exact=root.zero?[h]:[h.sub(root),h.add(root)]}
+ if(exact.length)return exact.map(x=>'x = '+x.html()+'<br>'+evExact(m.L,x).html()+' = '+evExact(m.R,x).html()+' ✓').join('<br>');
+ const approx=x=>Number(x.toPrecision(7)).toString().replace('-','−'),ev=(p,x)=>p.reduceRight((a,b)=>a*x+b.num,0);
+ return xs.map(x=>'x ≈ '+approx(x)+'<br>'+approx(ev(m.L,x))+' ≈ '+approx(ev(m.R,x))).join('<br>')+'<div class="math-message" dir="rtl">בדיקה מספרית בקירוב</div>';
+}
+let model=parseEquation('2x²=8'),data=makeData(model),states=graphStates(model),notes=graphNotes(model);
+
 const methodOrder=tabs.map(t=>t.dataset.method);
 const panels=Object.create(null),slots=Object.create(null);
 const stage=$('boardStage'),focusLayer=$('focusLayer');
 const glyphs={root:'√',squares:'a²−b²',tri:'x²',extended:'ax²',formula:'±',graph:'∪'};
 let revealed=false,lastActive=null,maximized=null,graphRaf=0,graphObserver=null,fitRaf=0;
+// Illuminate natural methods rather than force a different method into a tablet.
+function availability(m){
+ const result={root:false,squares:false,tri:false,extended:false,formula:false,graph:true};
+ if(m.A.zero)return result;
+ const D=m.B.sq().sub(FOUR.mul(m.A).mul(m.C));
+ const explicitSquare=!!isolatedSquare(m);
+ const squareForm=m.B.zero||explicitSquare;
+ result.root=squareForm;
+ result.squares=squareForm&&D.n>=0n;
+ result.tri=result.extended=rationalSqrt(D)!==null;
+ result.formula=true;
+ return result;
+}
+let available=availability(model);
+function isAvailable(key){return revealed&&available[key]===true}
+function methodReason(key){
+ if(isAvailable(key))return 'פתיחת '+data[key].name;
+ if(!revealed)return 'יש לבחור משוואה תחילה';
+ if(model.A.zero)return 'לאחר כינוס האיברים המשוואה אינה ריבועית';
+ if(key==='root')return 'הוצאת שורש ישירה דורשת בידוד של ריבוע; כאן נדרשת השלמה לריבוע';
+ if(key==='squares')return 'אין הפרש ריבועים ישיר עם שורש ממשי';
+ if(key==='tri'||key==='extended')return 'אין פירוק רציונלי מתאים לטרינום';
+ return 'השיטה אינה מתאימה למשוואה';
+}
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const openKeys=()=>methodOrder.filter(k=>panels[k]);
 function cancelGraph(){cancelAnimationFrame(graphRaf);graphRaf=0;if(graphObserver){graphObserver.disconnect();graphObserver=null}if(panels.graph)panels.graph.busy=false}
@@ -313,7 +712,7 @@ function initSlots(){
  }
 }
 function updateTabs(){
- tabs.forEach(t=>{const p=panels[t.dataset.method];t.disabled=!revealed;t.classList.toggle('active',!!p&&!p.collapsed);t.classList.toggle('collapsed-tab',!!p&&p.collapsed);t.setAttribute('aria-pressed',String(!!p));t.setAttribute('aria-expanded',String(!!p&&!p.collapsed))});
+ tabs.forEach(t=>{const key=t.dataset.method,p=panels[key],ready=isAvailable(key);t.disabled=!ready;t.classList.toggle('ready',ready&&!p);t.classList.toggle('active',!!p&&!p.collapsed);t.classList.toggle('collapsed-tab',!!p&&p.collapsed);t.setAttribute('aria-pressed',String(!!p));t.setAttribute('aria-expanded',String(!!p&&!p.collapsed));t.title=methodReason(key)});
  $('resetAll').disabled=!openKeys().length;
 }
 function layout(){
@@ -323,10 +722,10 @@ function layout(){
   const slot=slots[key],p=panels[key],visible=p&&!p.collapsed;
   slot.el.classList.toggle('occupied',!!visible&&maximized!==key);
   slot.placeholder.hidden=!!visible;
-  slot.placeholder.disabled=!revealed;
+  const ready=isAvailable(key);slot.placeholder.disabled=!ready;slot.el.classList.toggle('available',ready);slot.el.classList.toggle('unavailable',!ready);slot.placeholder.classList.toggle('ready',ready&&!p);slot.el.title=!visible?methodReason(key):'';
   if(!visible){
-   slot.placeholder.innerHTML='<span class="slot-emblem">'+glyphs[key]+'</span><span class="slot-name">'+data[key].name+'</span><span class="slot-verb">'+(p?'המשך':revealed?'פתיחה':'')+'</span>';
-   slot.placeholder.setAttribute('aria-label',(p?'המשך ':'פתיחת ')+data[key].name);
+   slot.placeholder.innerHTML='<span class="slot-emblem">'+glyphs[key]+'</span><span class="slot-name">'+data[key].name+'</span><span class="slot-verb">'+(p?'המשך':ready?'פתיחה':revealed?'לא מתאימה':'')+'</span>';
+   slot.placeholder.setAttribute('aria-label',p?'המשך '+data[key].name:ready?'פתיחת '+data[key].name:data[key].name+': '+methodReason(key));
   }
   if(p){
    if(p.collapsed){if(p.el.isConnected)p.el.remove();continue}
@@ -346,25 +745,25 @@ function setMaximized(key){
  if(previous&&panels[previous]&&previous!==key)renderPanel(previous);
  if(key&&panels[key])renderPanel(key);
 }
-function openPanel(key){
- if(!revealed||!data[key])return;
+function openPanel(key,scroll=true){
+ if(!isAvailable(key)||!data[key])return;
  if(maximized&&maximized!==key)setMaximized(null);
  lastActive=key;
  const existing=panels[key];
  if(existing){
    if(existing.collapsed){existing.collapsed=false;layout();renderPanel(key)}
-   if(workspace.scrollWidth>workspace.clientWidth+2)slots[key].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+   if(scroll&&workspace.scrollWidth>workspace.clientWidth+2)slots[key].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
    return;
  }
  const el=document.createElement('article');el.id='panel-'+key;el.className='method-panel';el.dataset.method=key;el.setAttribute('aria-label',data[key].name);
- panels[key]={index:0,busy:false,collapsed:false,visual:key==='graph'?{...states[0]}:null,verify:false,el};
+ panels[key]={index:0,busy:false,collapsed:false,visual:key==='graph'?structuredClone(states[0]):null,verify:false,el};
  layout();renderPanel(key);
- if(workspace.scrollWidth>workspace.clientWidth+2)slots[key].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+ if(scroll&&workspace.scrollWidth>workspace.clientWidth+2)slots[key].el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
 }
 function collapsePanel(key){
  const p=panels[key];if(!p)return;
- if(maximized===key){setMaximized(null);return}
- if(key==='graph'){cancelGraph();p.visual={...states[p.index]}}
+ if(maximized===key)maximized=null;
+ if(key==='graph'){cancelGraph();p.visual=structuredClone(states[p.index])}
  p.collapsed=true;p.verify=false;layout();
  if(lastActive===key)lastActive=openKeys().filter(k=>!panels[k].collapsed).at(-1)||null;
 }
@@ -378,51 +777,91 @@ function closePanel(key){
 }
 function resetPanel(key){
  const p=panels[key];if(!p)return;
- if(key==='graph'){cancelGraph();p.visual={...states[0]}}
+ if(key==='graph'){cancelGraph();p.visual=structuredClone(states[0])}
  p.index=0;p.busy=false;p.verify=false;renderPanel(key);
 }
 function resetAll(){
  cancelGraph();for(const k of openKeys()){panels[k].el.remove();delete panels[k]}lastActive=null;maximized=null;layout();
 }
-$('reveal').onclick=()=>{revealed=true;$('reveal').classList.add('hide');$('question').classList.remove('hide');$('hideQuestion').classList.remove('hide');layout()};
-$('hideQuestion').onclick=()=>{revealed=false;resetAll();$('reveal').classList.remove('hide');$('question').classList.add('hide');$('hideQuestion').classList.add('hide');layout()};
+const dialog=$('equationDialog'),input=$('equationInput'),inputError=$('equationError');
+function showBuilder(){
+ input.value=revealed?model.original:'';inputError.textContent='';dialog.showModal();input.focus();input.select();
+}
+function applyEquation(){
+ try{
+  const parsed=parseEquation(input.value),nextData=makeData(parsed),nextAvailable=availability(parsed);
+  resetAll();model=parsed;data=nextData;available=nextAvailable;states=graphStates(model);notes=graphNotes(model);
+  $('question').textContent=model.original;
+  revealed=true;$('equationBar').classList.remove('awaiting');$('reveal').classList.add('hide');$('question').classList.remove('hide');$('hideQuestion').classList.remove('hide');
+  dialog.close();layout();
+  // No tablet opens on approval. The teacher selects each illuminated path.
+  workspace.scrollLeft=0;lastActive=null;scheduleFit();
+ }catch(e){inputError.textContent=e.message||'לא ניתן לקרוא את המשוואה.';input.focus()}
+}
+$('reveal').onclick=showBuilder;
+$('hideQuestion').onclick=showBuilder;
+$('question').onclick=showBuilder;
+$('cancelBuilder').onclick=()=>dialog.close();
+$('equationForm').addEventListener('submit',e=>{e.preventDefault();applyEquation()});
+input.addEventListener('input',()=>inputError.textContent='');
+dialog.addEventListener('click',e=>{
+ const key=e.target.closest('[data-key]');if(!key)return;
+ let a=input.selectionStart??input.value.length,b=input.selectionEnd??a,t=key.dataset.key;
+ if(t==='clear'){input.value='';a=b=0}
+ else if(t==='back'){if(a===b)a=Math.max(0,a-1);input.setRangeText('',a,b,'end')}
+ else if(t==='left'||t==='right'){a=t==='left'?Math.max(0,a-1):Math.min(input.value.length,b+1);input.setSelectionRange(a,a)}
+ else{if(t==='²'&&(a===0||!/[x0-9)]$/i.test(input.value.slice(0,a))))t='x²';input.setRangeText(t,a,b,'end')}
+ inputError.textContent='';input.focus();
+});
+
 $('resetAll').onclick=resetAll;
-tabs.forEach(t=>t.onclick=()=>openPanel(t.dataset.method));
+tabs.forEach(t=>t.onclick=()=>{const key=t.dataset.method,p=panels[key];if(p&&!p.collapsed)collapsePanel(key);else openPanel(key)});
 const full=$('fullscreen');
 if(!document.documentElement.requestFullscreen)full.hidden=true;
 full.onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.()}else{document.documentElement.requestFullscreen?.().catch(()=>{})}};
 document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'⛶ יציאה ממסך מלא':'⛶ מסך מלא';scheduleFit()});
 function opMarkup(step,current,p){
  if(!step)return '';
- const division=step.symbol==='/ :2';
+ const arithmetic=step.symbol.startsWith('/ ');const division=step.symbol.startsWith('/ :');
  const symbol=step.symbol?'<b class="op-symbol" dir="ltr">'+step.symbol+'</b>':'';
- // Division is shown only as / :2. Other completed operations are compact and accessible.
- const label=division?'':'<span class="op-label" dir="rtl">'+step.label+'</span>';
- if(current)return '<button type="button" class="inline-op '+(p.busy?'busy':'')+(division?' divide-op':'')+'" data-control="next" '+(p.busy?'disabled':'')+' aria-label="'+step.label+'">'+symbol+label+'</button>';
+ // Arithmetic operations show only the slash and mathematical symbol; accessible label retains the explanation.
+ const captions={
+  'פתיחת סוגריים וכינוס בכל אגף':'כינוס איברים',
+  'השלמה לריבוע: מוסיפים את ריבוע מחצית המקדם של x לשני האגפים':'השלמה לריבוע',
+  'משווים כל גורם לאפס':'גורמים לאפס',
+  'מוציאים גורם משותף מכל קבוצה':'גורם משותף',
+  'מחפשים שני מספרים: סכום ומכפלה':'סכום ומכפלה',
+  'מציבים את הדיסקרימיננטה':'הצבת Δ',
+  'כתיבה כהפרש שני ריבועים':'הפרש ריבועים',
+  'קוראים את ערכי x בנקודות החיתוך':'נקודות חיתוך'
+ };
+ const label=arithmetic?'':'<span class="op-label" dir="rtl">'+(captions[step.label]||step.label)+'</span>';
+ if(current)return '<button type="button" class="inline-op '+(p.busy?'busy':'')+(arithmetic?' arithmetic-op':'')+(division?' divide-op':'')+'" data-control="next" '+(p.busy?'disabled':'')+' aria-label="'+step.label+'">'+symbol+label+'</button>';
  if(!step.symbol)return '';
  return '<span class="used-op" title="'+step.label+'" aria-label="בוצע: '+step.label+'">'+symbol+'</span>';
 }
 function line(step,current,action,p){
  const isRule=step.kind==='rule'||step.kind==='identity';
  const label=step.kind==='rule'?'<div class="label">כאשר <bdi dir="ltr">a ≥ 0</bdi></div>':step.kind==='identity'?'<div class="label">זהות הפרש ריבועים</div>':step.caption?'<div class="compare-caption">'+step.caption+'</div>':'';
- return '<div class="'+(isRule?'rule':'line')+' '+(current?'current':'')+'">'+label+'<div class="eq-row"><div class="math">'+step.html+'</div>'+opMarkup(action,current,p)+'</div></div>';
+ const math=step.html.replace(/<br\s*\/?>\s*(?==)/gi,' ').replace(/<br\s*\/?>/gi,'<span class="math-separator"> ; </span>');
+ return '<div class="'+(isRule?'rule':'line')+' '+(current?'current':'')+'">'+label+'<div class="eq-row"><div class="math">'+math+'</div>'+opMarkup(action,current,p)+'</div></div>';
 }
 function renderPanel(key){
  const p=panels[key];if(!p||p.collapsed)return;
  const i=p.index,d=data[key],graph=key==='graph',next=d.steps[i],n=d.steps.length;
  const history=graph
- ? line({html:i===0?'x² = 4':i===1?'g(x) = 4':i===2?'2x² = 8':'2x² − 8 = 0',caption:i===1?'':'משווים: <bdi dir="ltr">f(x) = g(x)</bdi>'},true,next,p)
+ ? line({html:i===0?model.original:i===1?eq(model.P):graphResult(model),caption:i===0?'משווים: <bdi dir="ltr">f(x) = g(x)</bdi>':i===1?'משווים לאפס':'פתרונות'},true,next,p)
  : [{html:d.start},...d.steps.slice(0,i)].map((step,j)=>line(step,j===i,d.steps[j],p)).join('');
  const progress='<span class="progress" aria-label="שלב '+(i+1)+' מתוך '+(n+1)+'"><bdi dir="ltr">'+(i+1)+' / '+(n+1)+'</bdi></span>';
  const focused=maximized===key;
- p.el.innerHTML='<header class="panelhead"><h2><button class="title-button" type="button" data-control="maximize" title="'+(focused?'חזרה למקום':'הגדלת הלוחית')+'">'+d.name+'</button></h2><div class="panel-tools">'+progress+
+ p.el.innerHTML='<header class="panelhead"><h2><button class="title-button" type="button" data-control="collapse" title="מזעור ושמירת ההתקדמות">'+d.name+'</button></h2><div class="panel-tools">'+progress+
  '<button type="button" class="window-control" data-control="maximize" aria-label="'+(focused?'מזעור חזרה למקום':'הגדלת הלוחית')+'" title="'+(focused?'חזרה למקום':'הגדלה')+'">'+(focused?'⤡':'⛶')+'</button>'+
  (!focused?'<button type="button" class="window-control" data-control="collapse" aria-label="מזעור ושמירת ההתקדמות" title="מזעור">−</button>':'')+'</div></header>'+
  '<div class="method-body '+(graph?'graphbody':'')+'">'+
  (graph?'<div class="graphbox"><div class="graphlegend"><span class="teal" data-legend="curve"></span><span class="rose" data-legend="level"></span></div><canvas class="graphcanvas" role="img" aria-label="פרבולה וישר במערכת צירים"></canvas><div class="graphnote">'+notes[i]+'</div></div>':'')+
  '<div class="lines" aria-live="polite">'+history+'</div></div>'+
- (p.verify&&!graph?'<div class="verify-overlay"><div class="verify-sheet"><button class="secondary close-verify" data-control="verify" aria-label="סגירת הבדיקה">×</button><div class="verify-title">בדיקה בהצבה</div><div class="math">2·2² = 8 ✓<br>2·(−2)² = 8 ✓</div></div></div>':'')+
- '<footer class="controls"><div class="small-controls"><button type="button" class="secondary" data-control="prev" '+(i&&!p.busy?'':'disabled')+' title="שלב קודם">→ קודם</button><button type="button" class="secondary restart" data-control="reset" aria-label="התחלה מחדש" title="התחלה מחדש">↻</button>'+(!next&&!graph?'<button type="button" class="secondary" data-control="verify">בדיקה</button>':'')+'</div><button type="button" class="secondary close-panel" data-control="close" title="איפוס וסגירה">× סגירה</button></footer>';
+ (p.verify&&!graph?'<div class="verify-overlay"><div class="verify-sheet"><button class="secondary close-verify" data-control="verify" aria-label="סגירת הבדיקה">×</button><div class="verify-title">בדיקה בהצבה</div><div class="math">'+verifyMarkup(model)+'</div></div></div>':'')+
+ '<footer class="controls"><div class="small-controls"><button type="button" class="secondary" data-control="prev" '+(i&&!p.busy?'':'disabled')+' title="שלב קודם">→ קודם</button><button type="button" class="secondary restart" data-control="reset" aria-label="התחלה מחדש" title="התחלה מחדש">↻</button>'+(!next&&!graph&&d.steps.at(-1)?.kind!=='message'?'<button type="button" class="secondary" data-control="verify">בדיקה</button>':'')+'</div><button type="button" class="secondary close-panel" data-control="close" title="איפוס וסגירה">× סגירה</button></footer>';
  if(graph){
   if(graphObserver)graphObserver.disconnect();
   const canvas=p.el.querySelector('canvas');
@@ -447,13 +886,42 @@ function move(key,j){
  const p=panels[key];if(!p||p.collapsed||p.busy||j<0||j>data[key].steps.length||j===p.index)return;
  p.verify=false;
  if(key!=='graph'){p.index=j;renderPanel(key);return}
- const from={...p.visual},target=states[j];p.index=j;
- if(reduced||['a','b','h'].every(k=>Math.abs(from[k]-target[k])<1e-9)){p.visual={...target};renderPanel(key);return}
+ const from=structuredClone(p.visual),target=states[j];p.index=j;
+ if(reduced||['L','R'].every(k=>from[k].every((v,n)=>Math.abs(v-target[k][n])<1e-9))){p.visual=structuredClone(target);renderPanel(key);return}
  p.busy=true;renderPanel(key);let start=null;
- function frame(t){if(panels.graph!==p)return;if(start===null)start=t;const f=Math.min(1,(t-start)/1850),ease=f*f*(3-2*f);for(const k of ['a','b','h'])p.visual[k]=from[k]+ease*(target[k]-from[k]);drawGraph();if(f<1)graphRaf=requestAnimationFrame(frame);else{p.busy=false;p.visual={...target};renderPanel(key)}}
+ function frame(t){if(panels.graph!==p)return;if(start===null)start=t;const f=Math.min(1,(t-start)/1250),ease=f*f*(3-2*f);for(const k of ['L','R'])p.visual[k]=from[k].map((x,n)=>x+ease*(target[k][n]-x));drawGraph();if(f<1)graphRaf=requestAnimationFrame(frame);else{p.busy=false;p.visual=structuredClone(target);renderPanel(key)}}
  graphRaf=requestAnimationFrame(frame);
 }
 // Fit each independent derivation to the available height. No vertical scrolling.
+function fitRowWidths(stack,font){
+ for(const row of stack.querySelectorAll('.eq-row')){
+  const width=row.clientWidth;if(!width)continue;
+  let px=font;
+  const set=()=>{
+   row.style.setProperty('--linefont',px.toFixed(2)+'px');
+   row.style.setProperty('--lineopfont',Math.min(14,px*.66).toFixed(2)+'px');
+   row.style.setProperty('--linegap',Math.min(7,Math.max(.4,px*.2)).toFixed(2)+'px');
+  };
+  function needed(){
+   const children=Array.from(row.children),gap=parseFloat(getComputedStyle(row).columnGap)||0;
+   return children.reduce((sum,child)=>sum+Math.max(child.offsetWidth,child.scrollWidth),0)+Math.max(0,children.length-1)*gap;
+  }
+  set();
+  for(let i=0;i<14;i++){
+   const total=needed();
+   if(total<=width-.5||px<=1)break;
+   px=Math.max(1,px*Math.min(.95,(width-.8)/total));set();
+  }
+ }
+}
+function fitQuestion(){
+ const el=$('question');if(!revealed||!el.clientWidth)return;
+ el.style.fontSize='';
+ let size=parseFloat(getComputedStyle(el).fontSize)||24;
+ for(let i=0;i<12&&el.scrollWidth>el.clientWidth&&size>1;i++){
+  size=Math.max(1,size*Math.min(.94,(el.clientWidth-1)/el.scrollWidth));el.style.fontSize=size.toFixed(2)+'px';
+ }
+}
 function fitPanel(key){
  const p=panels[key];if(!p||!p.el.isConnected)return;
  const el=p.el,body=el.querySelector('.method-body'),stack=el.querySelector('.lines');if(!body||!stack)return;
@@ -461,51 +929,46 @@ function fitPanel(key){
  stack.style.transform='';stack.style.transformOrigin='top center';
  let font=Math.min(38,Math.max(13,w*.088)),pad=Math.min(12,Math.max(3,w*.022)),gap=Math.min(9,Math.max(3,w*.014));
  if(key==='graph')font=Math.min(font,27);
- function set(){el.style.setProperty('--mathfont',font.toFixed(2)+'px');el.style.setProperty('--rowpad',Math.max(2,pad).toFixed(2)+'px');el.style.setProperty('--rowgap',Math.max(2,gap).toFixed(2)+'px');el.style.setProperty('--opfont',Math.max(10,Math.min(13,font*.48)).toFixed(2)+'px')}
+ function set(){el.style.setProperty('--mathfont',font.toFixed(2)+'px');el.style.setProperty('--rowpad',Math.max(2,pad).toFixed(2)+'px');el.style.setProperty('--rowgap',Math.max(2,gap).toFixed(2)+'px');el.style.setProperty('--opfont',Math.max(10,Math.min(13,font*.48)).toFixed(2)+'px');fitRowWidths(stack,font)}
  set();
  if(key!=='graph'){
-  for(let n=0;n<18&&stack.scrollHeight>h+1&&font>10.5;n++){font*=.93;pad*=.84;gap*=.88;set()}
-  if(stack.scrollHeight>h+1){const scale=Math.max(.1,h/stack.scrollHeight);stack.style.transform='scale('+scale+')'}
+  for(let n=0;n<18&&stack.scrollHeight>h+1&&font>15;n++){font*=.93;pad*=.84;gap*=.88;set()}
+  if(stack.scrollHeight>h+1){body.scrollTop=body.scrollHeight}
  }
 }
-function scheduleFit(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{for(const key of openKeys())fitPanel(key);if(panels.graph)drawGraph()})}
+function scheduleFit(){cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(()=>{fitQuestion();for(const key of openKeys())fitPanel(key);if(panels.graph)drawGraph()})}
 if(typeof ResizeObserver!=='undefined'){const boardObserver=new ResizeObserver(scheduleFit);boardObserver.observe(workspace)}
 window.addEventListener('resize',scheduleFit);
 function drawGraph(){
-const panel=panels.graph;if(!panel||panel.collapsed)return;const canvas=panel.el.querySelector('canvas');if(!canvas)return;const visual=panel.visual,i=panel.index,busy=panel.busy;
-const W=canvas.clientWidth,H=canvas.clientHeight;if(W<1||H<1)return;
-const d=Math.min(2,window.devicePixelRatio||1);let cw=Math.round(W*d),ch=Math.round(H*d);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
-const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
-const xmin=-4.4,xmax=4.4,ymin=-9.5,ymax=12,px=x=>33+(x-xmin)/(xmax-xmin)*(W-54),py=y=>H-21-(y-ymin)/(ymax-ymin)*(H-39);
-ctx.fillStyle='#21172f';ctx.fillRect(0,0,W,H);ctx.beginPath();ctx.strokeStyle='#755a8644';ctx.lineWidth=1;
-for(let x=-4;x<=4;x++){ctx.moveTo(px(x),py(ymin));ctx.lineTo(px(x),py(ymax))}
-for(let y=-8;y<=12;y+=2){ctx.moveTo(px(xmin),py(y));ctx.lineTo(px(xmax),py(y))}
-ctx.stroke();
-ctx.strokeStyle='#baa1c6';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(px(xmin),py(0));ctx.lineTo(px(xmax),py(0));ctx.lineTo(px(xmax)-6,py(0)-4);ctx.moveTo(px(xmax),py(0));ctx.lineTo(px(xmax)-6,py(0)+4);ctx.moveTo(px(0),py(ymin));ctx.lineTo(px(0),py(ymax));ctx.lineTo(px(0)-4,py(ymax)+7);ctx.moveTo(px(0),py(ymax));ctx.lineTo(px(0)+4,py(ymax)+7);ctx.stroke();
-ctx.font=(W<230?'10px':'12px')+' Arial';ctx.fillStyle='#e0cce8';ctx.textAlign='center';ctx.textBaseline='top';ctx.direction='ltr';
-for(let x=-4;x<=4;x++)if(x)ctx.fillText(String(x),px(x),py(0)+6);
-ctx.textBaseline='middle';ctx.textAlign='right';for(let y=-8;y<=10;y+=(H<220?4:2))if(y)ctx.fillText(String(y),px(0)-6,py(y));
-ctx.fillText('x',W-4,py(0)-12);ctx.fillText('y',px(0)+15,10);
-ctx.save();ctx.beginPath();ctx.rect(px(xmin),py(ymax),px(xmax)-px(xmin),py(ymin)-py(ymax));ctx.clip();
-ctx.beginPath();ctx.strokeStyle='#a4ecd8';ctx.lineWidth=3;for(let x=xmin;x<=xmax;x+=.02){const y=visual.a*x*x+visual.b;if(x===xmin)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y))}ctx.stroke();
-ctx.beginPath();ctx.strokeStyle='#ffb1cb';ctx.lineWidth=2.4;if(i>=3&&!busy)ctx.setLineDash([8,5]);ctx.moveTo(px(xmin),py(visual.h));ctx.lineTo(px(xmax),py(visual.h));ctx.stroke();ctx.setLineDash([]);
-// Follow the intersection points whenever both graphs have corresponding transformations.
-const matched=Math.abs(4*visual.a+visual.b-visual.h)<0.00001;
-if(matched){
- const level=visual.h;
- for(const x of [-2,2]){
-   if(Math.abs(level)>.08){
-     ctx.strokeStyle='#e5be797e';ctx.lineWidth=1.4;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(px(x),py(level));ctx.lineTo(px(x),py(0));ctx.stroke();ctx.setLineDash([]);
-   }
-   ctx.save();ctx.shadowColor='#ffd67d';ctx.shadowBlur=i===4?20:12;
-   ctx.beginPath();ctx.fillStyle='#ffe0a0';ctx.arc(px(x),py(level),i===4?7:5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff4d2';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
- }
+ const panel=panels.graph;if(!panel||panel.collapsed)return;const canvas=panel.el.querySelector('canvas');if(!canvas)return;
+ const v=panel.visual,W=canvas.clientWidth,H=canvas.clientHeight;if(W<25||H<25)return;
+ const d=Math.min(2,window.devicePixelRatio||1),cw=Math.round(W*d),ch=Math.round(H*d);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+ const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+ const roots=solutionNumbers(model),evalAt=(p,x)=>p[0]+x*(p[1]+x*p[2]),all=graphStates(model).flatMap(s=>[s.L,s.R]);
+ let xs=[-3,3,...roots];
+ if(!roots.length&&model.A.n!==0n)xs.push(-model.B.num/(2*model.A.num));
+ let xmin=Math.min(...xs),xmax=Math.max(...xs),xpad=(xmax-xmin)*.20;xmin-=xpad;xmax+=xpad;
+ const ys=[0];for(const p of all){for(const x of [xmin,xmax,0,...roots])ys.push(evalAt(p,x));if(p[2]){const xv=-p[1]/(2*p[2]);if(xv>=xmin&&xv<=xmax)ys.push(evalAt(p,xv))}}
+ let ymin=Math.min(...ys),ymax=Math.max(...ys);if(ymax-ymin<1e-10){ymax+=1;ymin-=1}const ypad=(ymax-ymin)*.10;ymin-=ypad;ymax+=ypad;
+ const left=W<240?29:43,right=12,top=13,bottom=19;
+ const px=x=>left+(x-xmin)/(xmax-xmin)*(W-left-right),py=y=>H-bottom-(y-ymin)/(ymax-ymin)*(H-top-bottom);
+ function ticks(min,max,target){const rough=(max-min)/target,pow=10**Math.floor(Math.log10(rough)),r=rough/pow,step=(r<=1?1:r<=2?2:r<=5?5:10)*pow,arr=[];for(let n=Math.ceil(min/step),end=Math.floor(max/step);n<=end&&arr.length<30;n++)arr.push(n*step);return arr}
+ const xt=ticks(xmin,xmax,W<250?5:9),yt=ticks(ymin,ymax,H<220?4:7),fmt=x=>Number(x.toPrecision(3)).toString();
+ ctx.fillStyle='#182b2a';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#a9b5a52d';ctx.lineWidth=1;ctx.beginPath();for(const x of xt){ctx.moveTo(px(x),py(ymin));ctx.lineTo(px(x),py(ymax))}for(const y of yt){ctx.moveTo(px(xmin),py(y));ctx.lineTo(px(xmax),py(y))}ctx.stroke();
+ ctx.strokeStyle='#c4d5c8';ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(px(xmin),py(0));ctx.lineTo(px(xmax),py(0));ctx.moveTo(px(0),py(ymin));ctx.lineTo(px(0),py(ymax));ctx.stroke();
+ ctx.fillStyle='#d6e7dd';ctx.font=(W<250?'9px':'11px')+' Arial';ctx.direction='ltr';ctx.textAlign='center';ctx.textBaseline='top';for(const x of xt)if(x!==0)ctx.fillText(fmt(x),px(x),Math.min(H-14,py(0)+4));
+ ctx.textAlign='right';ctx.textBaseline='middle';for(const y of yt)if(y!==0)ctx.fillText(fmt(y),Math.max(left-2,px(0)-5),py(y));ctx.fillText('x',W-2,py(0)-9);ctx.fillText('y',px(0)+13,8);
+ ctx.save();ctx.beginPath();ctx.rect(px(xmin),py(ymax),px(xmax)-px(xmin),py(ymin)-py(ymax));ctx.clip();
+ for(const [p,col] of [[v.L,'#a4ecd8'],[v.R,'#ffb1cb']]){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2.5;if(p===v.R&&panel.index>=1&&!panel.busy)ctx.setLineDash([6,4]);for(let i=0;i<=450;i++){let x=xmin+(xmax-xmin)*i/450,y=evalAt(p,x);if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y))}ctx.stroke();ctx.setLineDash([])}
+ for(const x of roots){const y=evalAt(v.L,x);ctx.strokeStyle='#e5be797e';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(x),py(y));ctx.lineTo(px(x),py(0));ctx.stroke();ctx.setLineDash([]);ctx.save();ctx.shadowColor='#ffd67d';ctx.shadowBlur=12;ctx.beginPath();ctx.fillStyle='#ffe0a0';ctx.arc(px(x),py(y),5,0,Math.PI*2);ctx.fill();ctx.restore();if(panel.index===2&&!panel.busy){ctx.fillStyle='#ffedb3';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(fmt(x),Math.max(left+10,Math.min(W-right-10,px(x))),py(y)-12)}}
+ ctx.restore();
+ const curve=panel.el.querySelector('[data-legend=curve]'),level=panel.el.querySelector('[data-legend=level]');
+ curve.textContent='f(x) = '+poly(panel.index===0?model.L:model.P,true);level.textContent='g(x) = '+(panel.index===0?poly(model.R,true):'0');
+ canvas.setAttribute('aria-label',curve.textContent+'; '+level.textContent);
 }
-ctx.restore();
-const st=states[i],curve=panel.el.querySelector('[data-legend=curve]'),level=panel.el.querySelector('[data-legend=level]');curve.textContent='f(x) = '+(st.a===1?'':'2')+'x²'+(st.b===-8?' − 8':'');level.textContent='g(x) = '+st.h;
-canvas.setAttribute('aria-label','פרבולה '+curve.textContent+' וישר '+level.textContent);
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximized){setMaximized(null);return}const p=panels[lastActive];if(!p||p.collapsed||e.target.closest('button,summary'))return;if(e.key==='ArrowLeft'){e.preventDefault();move(lastActive,p.index+1)}if(e.key==='ArrowRight'){e.preventDefault();move(lastActive,p.index-1)}});
+
+document.addEventListener('keydown',e=>{if(dialog.open||e.target.matches('input,textarea'))return;if(e.key==='Escape'&&maximized){setMaximized(null);return}const p=panels[lastActive];if(!p||p.collapsed||e.target.closest('button,summary'))return;if(e.key==='ArrowLeft'){e.preventDefault();move(lastActive,p.index+1)}if(e.key==='ArrowRight'){e.preventDefault();move(lastActive,p.index-1)}});
 initSlots();layout();
 </script>
 </body>
